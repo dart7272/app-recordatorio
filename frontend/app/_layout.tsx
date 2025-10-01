@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Tabs } from 'expo-router';
+import { Stack } from 'expo-router';
+import { View, StatusBar, Alert, TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
-import { View, StatusBar, Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
+import { useFocusEffect, useRouter, useSegments } from 'expo-router';
 
 // Configure notifications
 Notifications.setNotificationHandler({
@@ -14,8 +15,46 @@ Notifications.setNotificationHandler({
   }),
 });
 
-export default function TabLayout() {
+const CustomTabBar = ({ activeTab, primaryColor, onTabPress }: any) => {
+  const tabs = [
+    { key: 'index', title: 'Eventos', icon: 'event' },
+    { key: 'calendar', title: 'Calendario', icon: 'calendar-today' },
+    { key: 'create', title: 'Crear', icon: 'add-circle' },
+    { key: 'settings', title: 'Ajustes', icon: 'settings' },
+  ];
+
+  return (
+    <View style={[styles.customTabBar, { backgroundColor: primaryColor }]}>
+      {tabs.map((tab) => (
+        <TouchableOpacity
+          key={tab.key}
+          style={styles.tabButton}
+          onPress={() => onTabPress(tab.key)}
+        >
+          <MaterialIcons
+            name={tab.icon as any}
+            size={20}
+            color={activeTab === tab.key ? '#FFFFFF' : '#FFFFFF80'}
+          />
+          <Text style={[
+            styles.tabLabel,
+            { color: activeTab === tab.key ? '#FFFFFF' : '#FFFFFF80' }
+          ]}>
+            {tab.title}
+          </Text>
+        </TouchableOpacity>
+      ))}
+    </View>
+  );
+};
+
+export default function RootLayout() {
   const [primaryColor, setPrimaryColor] = useState('#007AFF');
+  const router = useRouter();
+  const segments = useSegments();
+  
+  // Get current active tab from segments
+  const activeTab = segments[0] || 'index';
 
   useEffect(() => {
     loadTheme();
@@ -55,82 +94,61 @@ export default function TabLayout() {
     }
   };
 
+  const handleTabPress = (tabKey: string) => {
+    if (tabKey === 'index') {
+      router.push('/');
+    } else {
+      router.push(`/${tabKey}`);
+    }
+  };
+
   return (
     <View style={{ flex: 1 }}>
       <StatusBar barStyle="light-content" backgroundColor={primaryColor} />
-      <Tabs
+      
+      {/* Custom Tab Bar at Top */}
+      <CustomTabBar 
+        activeTab={activeTab} 
+        primaryColor={primaryColor} 
+        onTabPress={handleTabPress} 
+      />
+      
+      {/* Stack Navigator */}
+      <Stack
         screenOptions={{
-          tabBarActiveTintColor: '#FFFFFF',
-          tabBarInactiveTintColor: '#FFFFFF80',
-          tabBarStyle: {
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            backgroundColor: primaryColor,
-            borderBottomWidth: 1,
-            borderBottomColor: '#FFFFFF20',
-            height: 70,
-            paddingBottom: 8,
-            paddingTop: 20,
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.1,
-            shadowRadius: 3,
-            elevation: 3,
-            zIndex: 1000,
-          },
-          tabBarLabelStyle: {
-            fontSize: 12,
-            fontWeight: '600',
-            textTransform: 'none',
-          },
-          tabBarIconStyle: {
-            marginBottom: 2,
-          },
           headerShown: false,
-          sceneContainerStyle: {
-            paddingTop: 70, // Add padding to avoid content being hidden behind tabs
-          }
         }}
       >
-        <Tabs.Screen
-          name="index"
-          options={{
-            title: 'Mis Eventos',
-            tabBarIcon: ({ color, size }) => (
-              <MaterialIcons name="event" size={size} color={color} />
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="calendar"
-          options={{
-            title: 'Calendario',
-            tabBarIcon: ({ color, size }) => (
-              <MaterialIcons name="calendar-today" size={size} color={color} />
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="create"
-          options={{
-            title: 'Crear Evento',
-            tabBarIcon: ({ color, size }) => (
-              <MaterialIcons name="add-circle" size={size} color={color} />
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="settings"
-          options={{
-            title: 'Configuración',
-            tabBarIcon: ({ color, size }) => (
-              <MaterialIcons name="settings" size={size} color={color} />
-            ),
-          }}
-        />
-      </Tabs>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="calendar" />
+        <Stack.Screen name="create" />
+        <Stack.Screen name="settings" />
+      </Stack>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  customTabBar: {
+    flexDirection: 'row',
+    paddingTop: 50,
+    paddingBottom: 12,
+    paddingHorizontal: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+    elevation: 3,
+  },
+  tabButton: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: 8,
+  },
+  tabLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+    marginTop: 4,
+    textAlign: 'center',
+  },
+});
