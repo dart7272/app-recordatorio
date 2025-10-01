@@ -60,24 +60,31 @@ export default function TabLayout() {
       <StatusBar barStyle="light-content" backgroundColor={primaryColor} />
       <Tabs
         screenOptions={{
-          tabBarActiveTintColor: primaryColor,
-          tabBarInactiveTintColor: '#8E8E93',
+          tabBarActiveTintColor: '#FFFFFF',
+          tabBarInactiveTintColor: '#FFFFFF80',
+          tabBarPosition: 'top',
           tabBarStyle: {
-            backgroundColor: '#F8F9FA',
-            borderTopWidth: 1,
-            borderTopColor: '#E5E5E7',
+            backgroundColor: primaryColor,
+            borderBottomWidth: 1,
+            borderBottomColor: '#FFFFFF20',
             height: 60,
             paddingBottom: 8,
             paddingTop: 8,
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.1,
+            shadowRadius: 3,
+            elevation: 3,
           },
-          headerStyle: {
-            backgroundColor: primaryColor,
+          tabBarLabelStyle: {
+            fontSize: 12,
+            fontWeight: '600',
+            textTransform: 'none',
           },
-          headerTintColor: '#FFFFFF',
-          headerTitleStyle: {
-            fontWeight: 'bold',
-            fontSize: 18,
+          tabBarIconStyle: {
+            marginBottom: 4,
           },
+          headerShown: false, // Hide default header since tabs are now on top
         }}
       >
         <Tabs.Screen
