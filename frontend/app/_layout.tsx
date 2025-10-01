@@ -62,19 +62,23 @@ export default function TabLayout() {
         screenOptions={{
           tabBarActiveTintColor: '#FFFFFF',
           tabBarInactiveTintColor: '#FFFFFF80',
-          tabBarPosition: 'top',
           tabBarStyle: {
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
             backgroundColor: primaryColor,
             borderBottomWidth: 1,
             borderBottomColor: '#FFFFFF20',
-            height: 60,
+            height: 70,
             paddingBottom: 8,
-            paddingTop: 8,
+            paddingTop: 20,
             shadowColor: '#000',
             shadowOffset: { width: 0, height: 2 },
             shadowOpacity: 0.1,
             shadowRadius: 3,
             elevation: 3,
+            zIndex: 1000,
           },
           tabBarLabelStyle: {
             fontSize: 12,
@@ -82,9 +86,12 @@ export default function TabLayout() {
             textTransform: 'none',
           },
           tabBarIconStyle: {
-            marginBottom: 4,
+            marginBottom: 2,
           },
-          headerShown: false, // Hide default header since tabs are now on top
+          headerShown: false,
+          sceneContainerStyle: {
+            paddingTop: 70, // Add padding to avoid content being hidden behind tabs
+          }
         }}
       >
         <Tabs.Screen
